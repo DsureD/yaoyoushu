@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}登录{% endblock %}
+{% block auth %}
+<div class="auth-layout">
+  <section class="auth-intro" aria-labelledby="intro-title">
+    <div class="brand">{{ brand() }}</div>
+    <div class="intro-copy">
+      <h1 id="intro-title">药物还够用几天？</h1>
+      <p>记下手边的药量与每日用量，在日历里查看补药日期，库存偏低时收到手机提醒。</p>
+    </div>
+    <figure class="supply-example">
+      <figcaption>{{ icon('pill') }} 余量估算示例</figcaption>
+      <div class="supply-numbers"><span>剩余 <b>12</b> 片</span><span>每天 <b>2</b> 片</span><strong>可用 <b>6</b> 天</strong></div>
+      <div class="supply-strip" aria-hidden="true">{% for day in range(6) %}<i></i>{% endfor %}</div>
+    </figure>
+  </section>
+  <section class="auth-card" aria-labelledby="login-title">
+    <h2 id="login-title">打开我的药箱</h2>
+    <p>输入药箱密码，查看库存和补药日历。</p>
+    <form method="post" action="/login">{{ guard() }}
+      <label>药箱密码<input name="password" type="password" autocomplete="current-password" required {% if error %}aria-invalid="true" aria-describedby="login-error"{% endif %}></label>
+      {% if error %}<p id="login-error" class="error-text" role="alert">{{ error }}</p>{% endif %}
+      <button class="primary wide">进入药箱 {{ icon('arrow') }}</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

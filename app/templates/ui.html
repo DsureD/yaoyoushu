@@ -1,0 +1,27 @@
+{% macro icon(name, cls='') -%}<svg class="icon {{ cls }}" aria-hidden="true"><use href="/static/icons.svg#{{ name }}"></use></svg>{%- endmacro %}
+{% macro guard() -%}<input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="{{ nonce() }}">{%- endmacro %}
+{% macro brand() -%}<span class="brand-mark">{{ icon('case') }}</span><span>药有数</span>{%- endmacro %}
+{% macro thumb(m, large=false) -%}
+{% if m.photo %}<button type="button" class="thumb{% if large %} large{% endif %}" data-view-photo aria-haspopup="dialog" aria-controls="photo-viewer" aria-label="放大查看{{ m.name }}的照片"><img src="/photos/{{ m.photo }}" alt="{{ m.name }}的照片" loading="lazy"></button>
+{% elif large %}<span class="thumb large">{{ icon('pill') }}</span>
+{% else %}<a class="thumb" href="/medicines/{{ m.id }}" aria-label="查看{{ m.name }}">{{ icon('pill') }}</a>{% endif %}
+{%- endmacro %}
+{% macro badge(m) -%}<span class="badge {% if m.paused %}muted{% elif m.level==2 or m.qty==0 %}danger{% elif m.level==1 %}warn{% endif %}"><i></i>{{ m.badge }}</span>{%- endmacro %}
+{% macro rule_fields(m) -%}
+<div class="fields three"><label>提醒依据<select name="rule" id="rule"><option value="days" {% if not m or m.rule=='days' %}selected{% endif %}>提前天数</option><option value="quantity" {% if m and m.rule=='quantity' %}selected{% endif %}>预计余量</option></select></label>
+<label>首次提醒<input name="warning" id="warning" type="number" min="0" step="any" required value="{{ (m.warning|qty if m.rule=='quantity' else m.warning) if m else 7 }}"></label>
+<label>紧急提醒（可选）<input name="urgent" id="urgent" type="number" min="0" step="any" value="{% if not m %}2{% elif m.urgent is not none %}{{ m.urgent|qty if m.rule=='quantity' else m.urgent }}{% endif %}"></label></div>
+<p class="hint" id="rule-hint">达到或低于阈值时提醒。紧急提醒可留空。</p>
+{%- endmacro %}
+{% macro slot(t, q, opening) -%}
+<div class="slot-row"><label>计划时间<input type="time" name="slot_time" value="{{ t }}" required></label><label>每次用量<input type="number" min="0.01" step="0.01" name="slot_qty" value="{{ q }}" required></label>
+{% if opening %}<div class="today-slot"><label class="check"><input type="checkbox" class="taken">今天已用 / 跳过</label><label class="first-label">今天预计时间<input type="time" name="first_time" value="{{ t }}"></label></div>{% endif %}
+<button class="icon-button remove-slot" type="button" aria-label="移除此时段">{{ icon('close') }}</button></div>
+{%- endmacro %}
+{% macro schedule_fields(m, opening=false) -%}
+<label>用量模式<select name="mode" class="mode"><option value="daily" {% if not m or not m.manual %}selected{% endif %}>按每日计划估算</option><option value="manual" {% if m and m.manual %}selected{% endif %}>按需使用，手动记录</option></select></label>
+<div class="regular-slots" data-clock="{{ at.strftime('%H:%M') }}">{% if opening %}<p class="hint">核对今天尚未使用的时段。今天的预计时间可以单独修改，明天起按计划时间估算。</p>{% endif %}
+<div class="slot-list">{% if m and m.slots %}{% for c,q in m.slots %}{{ slot(c.strftime('%H:%M'), q|qty, opening) }}{% endfor %}{% else %}{{ slot('08:00', 1, opening) }}{% endif %}</div>
+<template class="slot-template">{{ slot('20:00', 1, opening) }}</template><button class="text-button add-slot" type="button">{{ icon('plus') }} 添加时段</button></div>
+{%- endmacro %}
+{% macro modal_head(title) -%}<div class="modal-head"><h2>{{ title }}</h2><button type="button" class="icon-button close-dialog" aria-label="关闭">{{ icon('close') }}</button></div>{%- endmacro %}

@@ -1,0 +1,19 @@
+name: yaoyoushu
+
+services:
+  web:
+    build: .
+    image: yaoyoushu:local
+    restart: unless-stopped
+    ports:
+      - "${APP_BIND:-127.0.0.1}:${APP_PORT:-8011}:8000"
+    environment:
+      APP_PASSWORD: ${APP_PASSWORD:?请在 .env 中设置密码}
+      APP_TIMEZONE: ${APP_TIMEZONE:-Asia/Shanghai}
+      COOKIE_SECURE: ${COOKIE_SECURE:-0}
+      BARK_BASE_URL: ${BARK_BASE_URL:-https://api.day.app}
+    volumes:
+      - cabinet_data:/data
+
+volumes:
+  cabinet_data:

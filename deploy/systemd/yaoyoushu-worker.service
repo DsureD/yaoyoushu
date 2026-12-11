@@ -1,0 +1,14 @@
+[Unit]
+Description=Yaoyoushu stock notification worker
+After=yaoyoushu-web.service
+
+[Service]
+WorkingDirectory=%h/yaoyoushu
+EnvironmentFile=%h/yaoyoushu/.env
+ExecStart=%h/yaoyoushu/.venv/bin/python -m app.worker
+Restart=on-failure
+RestartSec=5
+UMask=0077
+
+[Install]
+WantedBy=default.target

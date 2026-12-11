@@ -1,0 +1,13 @@
+{% from 'ui.html' import icon, brand, guard with context -%}
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#174b3b"><title>{% block title %}我的药箱{% endblock %} · 药有数</title><link rel="icon" href="/static/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/static/style.css"><script defer src="/static/app.js"></script></head>
+<body>{% if request.session.get('signed') %}<div class="shell"><aside class="rail"><a class="brand" href="/">{{ brand() }}</a>
+<nav class="main-nav" aria-label="主导航">{% for key,url,label,glyph in [('home','/','我的药箱','cabinet'),('calendar','/calendar','库存日历','calendar'),('settings','/settings','通知设置','bell')] %}<a href="{{ url }}" class="{% if view==key %}active{% endif %}" {% if view==key %}aria-current="page"{% endif %}>{{ icon(glyph) }}<span>{{ label }}</span></a>{% endfor %}</nav>
+<form class="logout" method="post" action="/logout">{{ guard() }}<button>{{ icon('exit') }} 退出登录</button></form></aside>
+<main class="main" id="main"><div class="topline"><span>{{ icon('case') }} 个人药箱</span><time>{{ at.year }} 年 {{ at.strftime('%m') }} 月 {{ at.strftime('%d') }} 日 <b>·</b> 周{{ weekday }}</time></div>
+{% set messages={'saved':'已保存','stock':'库存已更新','plan':'计划已更新','test':'测试消息已提交，请查看手机','failed':'测试发送失败，请查看下方记录'} %}{% if request.query_params.get('ok') in messages %}<p role="status" class="notice">{{ messages[request.query_params.ok] }}</p>{% endif %}
+{% block content %}{% endblock %}</main></div>
+{% if view == 'home' %}<dialog id="photo-viewer" aria-labelledby="photo-viewer-title">
+  <div class="modal-head"><h2 id="photo-viewer-title">药物照片</h2><button type="button" class="icon-button close-dialog" aria-label="关闭照片预览">{{ icon('close') }}</button></div>
+  <img class="viewer-image" alt="药物照片">
+</dialog>{% endif %}
+{% else %}<main class="auth-page">{% block auth %}{% endblock %}</main>{% endif %}</body></html>

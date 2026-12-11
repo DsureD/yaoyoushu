@@ -1,0 +1,13 @@
+[Unit]
+Description=Yaoyoushu inventory web service
+
+[Service]
+WorkingDirectory=%h/yaoyoushu
+EnvironmentFile=%h/yaoyoushu/.env
+ExecStart=%h/yaoyoushu/.venv/bin/python -m uvicorn app.main:app --host ${APP_BIND} --port ${APP_PORT}
+Restart=on-failure
+RestartSec=5
+UMask=0077
+
+[Install]
+WantedBy=default.target

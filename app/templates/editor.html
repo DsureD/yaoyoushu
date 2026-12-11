@@ -1,0 +1,23 @@
+{% extends 'base.html' %}{% from 'ui.html' import schedule_fields,rule_fields with context %}{% block title %}{{ '编辑药物' if m else '添加药物' }}{% endblock %}
+{% block content %}<a class="back" href="{{ '/medicines/' ~ m.id if m else '/' }}">{{ icon('left') }} {{ m.name if m else '我的药箱' }}</a><header class="page-head"><h1>{{ '编辑药物' if m else '添加药物' }}</h1></header>
+<form class="editor" method="post" enctype="multipart/form-data" action="{{ '/medicines/' ~ m.id ~ '/edit' if m else '/medicines' }}">{{ guard() }}
+<section class="panel"><h2>药物资料</h2><div class="fields two"><label>药物名称<input name="name" required maxlength="100" placeholder="按药盒填写名称" value="{{ m.name if m else '' }}"></label><label>规格（可选）<input name="strength" maxlength="100" placeholder="例如 5 mg / 片" value="{{ m.strength if m else '' }}"></label>
+<label>库存单位<input name="unit" list="unit-list" value="{{ m.unit if m else '片' }}" required maxlength="12" {% if m %}readonly{% endif %}><datalist id="unit-list">{% for u in ['片','粒','袋','支','毫升','瓶'] %}<option value="{{ u }}">{% endfor %}</datalist></label>
+{% if not m %}<label>现在实际剩余<input name="balance" type="number" inputmode="numeric" step="1" min="0" max="99999999" placeholder="按上方单位填写整数" required></label>{% endif %}</div>
+<div class="photo-field">
+  <label for="drug-photo">药物照片（可选）</label>
+  <div class="photo-picker">
+    <button type="button" class="photo-preview" data-view-photo aria-haspopup="dialog" aria-controls="photo-viewer" aria-label="放大查看药物照片" {% if not m or not m.photo %}disabled{% endif %}>{{ icon('box') }}<img alt="{{ m.name ~ '的照片' if m else '药物照片' }}" {% if m and m.photo %}src="/photos/{{ m.photo }}"{% else %}hidden{% endif %}></button>
+    <div class="photo-controls">
+      <input id="drug-photo" type="file" name="photo" accept="image/jpeg,image/png,image/webp" aria-describedby="photo-hint">
+      <button type="button" class="text-button" id="paste-photo" hidden>粘贴图片</button>
+      <small id="photo-hint">可直接粘贴截图。支持 JPG、PNG、WebP，最大 6 MB。</small>
+      <span class="photo-status" role="status"></span>
+    </div>
+  </div>
+  {% if m and m.photo %}<label class="check"><input type="checkbox" name="remove_photo">移除现有照片</label>{% endif %}
+</div>
+<label>备注（可选）<textarea name="note" rows="2" maxlength="1500" placeholder="例如存放位置、包装信息">{{ m.note if m else '' }}</textarea></label></section>
+{% if not m %}<section class="panel"><h2>用量计划</h2>{{ schedule_fields(none, true) }}</section>{% endif %}
+<section class="panel"><h2>库存提醒</h2>{{ rule_fields(m) }}</section>
+<div class="form-actions"><a class="secondary" href="{{ '/medicines/' ~ m.id if m else '/' }}">取消</a><button class="primary" type="submit">{{ icon('check') }} 保存药物</button></div></form>{% endblock %}

@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% macro body() %}<section class="panel empty"><h1>无法完成此操作</h1><p role="alert">{{ error }}</p><button class="secondary" type="button" data-back>返回上一页</button><a class="text-button" href="/">打开药箱</a></section>{% endmacro %}{% block content %}{{ body() }}{% endblock %}{% block auth %}{{ body() }}{% endblock %}
