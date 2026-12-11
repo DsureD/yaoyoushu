@@ -13,15 +13,15 @@
 <label>紧急提醒（可选）<input name="urgent" id="urgent" type="number" min="0" step="any" value="{% if not m %}2{% elif m.urgent is not none %}{{ m.urgent|qty if m.rule=='quantity' else m.urgent }}{% endif %}"></label></div>
 <p class="hint" id="rule-hint">达到或低于阈值时提醒。紧急提醒可留空。</p>
 {%- endmacro %}
-{% macro slot(t, q, opening) -%}
-<div class="slot-row"><label>计划时间<input type="time" name="slot_time" value="{{ t }}" required></label><label>每次用量<input type="number" min="0.01" step="0.01" name="slot_qty" value="{{ q }}" required></label>
+{% macro slot(t, quantity, opening) -%}
+<div class="slot-row"><label>计划时间<input type="time" name="slot_time" value="{{ t }}" required></label><label>每次用量<input type="number" inputmode="decimal" min="{{ ((quantity % 100) or 100)|qty }}" max="99999999" step="1" name="slot_qty" value="{{ quantity|qty }}" required></label>
 {% if opening %}<div class="today-slot"><label class="check"><input type="checkbox" class="taken">今天已用 / 跳过</label><label class="first-label">今天预计时间<input type="time" name="first_time" value="{{ t }}"></label></div>{% endif %}
 <button class="icon-button remove-slot" type="button" aria-label="移除此时段">{{ icon('close') }}</button></div>
 {%- endmacro %}
 {% macro schedule_fields(m, opening=false) -%}
 <label>用量模式<select name="mode" class="mode"><option value="daily" {% if not m or not m.manual %}selected{% endif %}>按每日计划估算</option><option value="manual" {% if m and m.manual %}selected{% endif %}>按需使用，手动记录</option></select></label>
 <div class="regular-slots" data-clock="{{ at.strftime('%H:%M') }}">{% if opening %}<p class="hint">核对今天尚未使用的时段。今天的预计时间可以单独修改，明天起按计划时间估算。</p>{% endif %}
-<div class="slot-list">{% if m and m.slots %}{% for c,q in m.slots %}{{ slot(c.strftime('%H:%M'), q|qty, opening) }}{% endfor %}{% else %}{{ slot('08:00', 1, opening) }}{% endif %}</div>
-<template class="slot-template">{{ slot('20:00', 1, opening) }}</template><button class="text-button add-slot" type="button">{{ icon('plus') }} 添加时段</button></div>
+<div class="slot-list">{% if m and m.slots %}{% for c,q in m.slots %}{{ slot(c.strftime('%H:%M'), q, opening) }}{% endfor %}{% else %}{{ slot('08:00', 100, opening) }}{% endif %}</div>
+<template class="slot-template">{{ slot('20:00', 100, opening) }}</template><button class="text-button add-slot" type="button">{{ icon('plus') }} 添加时段</button></div>
 {%- endmacro %}
 {% macro modal_head(title) -%}<div class="modal-head"><h2>{{ title }}</h2><button type="button" class="icon-button close-dialog" aria-label="关闭">{{ icon('close') }}</button></div>{%- endmacro %}

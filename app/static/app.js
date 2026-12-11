@@ -173,6 +173,12 @@ if (photoInput) {
 }
 
 function initSlot(row, serverTime) {
+  const quantity = row.querySelector('[name="slot_qty"]');
+  // Native number inputs step from min. Keep manually entered fractional doses on that grid.
+  quantity.addEventListener('input', () => {
+    const hundredths = Math.round(quantity.valueAsNumber * 100) % 100;
+    quantity.min = hundredths > 0 ? String(hundredths / 100) : '1';
+  });
   const regular = row.querySelector('[name="slot_time"]');
   const first = row.querySelector('[name="first_time"]');
   if (!first) return;
