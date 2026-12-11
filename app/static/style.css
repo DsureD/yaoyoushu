@@ -2,7 +2,7 @@
 :root {
   color-scheme: light;
   --ink:#192f26; --muted:#576960; --green:#195440; --deep:#153f33; --pale:#e2eee5;
-  --border:#d3dcd1; --line:#e4e9e0; --paper:#fbfcf7; --background:#f1f4ed;
+  --border:#d3dcd1; --line:#e4e9e0; --paper:#fbfcf7; --background:#f1f4ed; --row-highlight:#e8f1e7;
   --amber:#945a19; --red:#973a32;
   font:15px/1.55 "Barlow","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
 }
@@ -77,9 +77,19 @@ a.metric:hover{border-color:#7b9c84}
 .tabs{display:flex;gap:20px;padding:0 23px;border-bottom:1px solid var(--border)}
 .tabs a{font-size:14px;font-weight:600;padding:8px 0 12px;border-bottom:2px solid transparent;color:var(--muted)}
 .tabs a.selected{border-color:var(--green);color:var(--green)}
-.stock-row,.stock-head{display:grid;grid-template-columns:minmax(140px,1.5fr) minmax(75px,.8fr) minmax(116px,1fr) minmax(82px,.8fr) auto;gap:10px;align-items:center;padding:14px 23px}
+.stock-table{--stock-columns:minmax(140px,1.5fr) minmax(75px,.8fr) minmax(116px,1fr) minmax(82px,.8fr) 6rem}
+.stock-row,.stock-head{display:grid;grid-template-columns:var(--stock-columns);gap:10px;align-items:center;padding:14px 23px}
 .stock-head{font-size:12px;font-weight:600;color:var(--muted);background:#f1f5ed;padding-top:10px;padding-bottom:10px}
+.stock-head span:last-child{text-align:right}
 .stock-row+.stock-row{border-top:1px solid var(--line)}
+.stock-row:has(:focus-visible){background-color:var(--row-highlight)}
+.drug-name{min-width:0;overflow-wrap:anywhere}
+.drug-name:focus-visible strong{text-decoration:underline;text-underline-offset:.2em}
+@media (hover:hover) and (pointer:fine){
+  .stock-row:hover{background-color:var(--row-highlight)}
+  .drug-name:hover strong{color:var(--green);text-decoration:underline;text-underline-offset:.2em}
+  .tabs a:not(.selected):hover{color:var(--green);border-bottom-color:#aec9b4}
+}
 .drug{display:flex;align-items:center;gap:12px;min-width:0}
 .drug strong,.drug small,.coverage small,.ledger small,.daily small{display:block}
 .drug strong{font-size:16px;overflow-wrap:anywhere}
@@ -90,7 +100,7 @@ a.metric:hover{border-color:#7b9c84}
 .stock-value b,.coverage b{font-size:19px}
 .stock-value,.coverage small,.row-refill{font-size:13px}
 .row-refill{min-height:32px;padding:4px 9px}
-.row-link{display:flex;align-items:center}
+.row-link{display:flex;align-items:center;justify-content:flex-end;gap:4px}
 .badge{display:inline-flex;align-items:center;gap:6px;border-radius:5px;background:#e3efe0;color:#305c3b;padding:3px 8px;font-size:12px;font-weight:600;white-space:nowrap}
 .badge i{width:6px;height:6px;border-radius:50%;background:currentColor}
 .badge.warn,.event.remind{background:#f8ead2;color:#80511b}
@@ -216,7 +226,7 @@ dialog .wide,.auth-card .wide{margin-top:20px}
   .main{padding-left:22px;padding-right:22px}
   .metric{padding:15px 18px}
   .stock-head,.stock-row{gap:7px;padding-left:14px;padding-right:14px}
-  .stock-head,.stock-row{grid-template-columns:minmax(110px,1.4fr) minmax(60px,.7fr) minmax(102px,.9fr) 76px auto}
+  .stock-table{--stock-columns:minmax(110px,1.4fr) minmax(60px,.7fr) minmax(102px,.9fr) 76px 6rem}
 }
 @media(max-width:780px){
   .auth-layout{grid-template-columns:1fr;max-width:500px}
@@ -255,11 +265,12 @@ dialog .wide,.auth-card .wide{margin-top:20px}
   .photo-preview{flex-basis:60px}
   .search-clear{min-width:34px;min-height:40px}
   .stock-head{display:none}
-  .stock-row{display:grid;grid-template-columns:1fr 1fr auto;gap:10px 8px;padding:15px 16px}
+  .stock-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px 8px;padding:15px 16px}
   .drug{grid-column:1/3;grid-row:1}
   .row-badge{grid-column:3;grid-row:1;text-align:right}
   .stock-value,.coverage,.row-link{grid-row:2}
-  .row-link{justify-content:end}
+  .row-link>a{min-width:44px;min-height:44px}
+  .stock-value,.coverage{overflow-wrap:anywhere}
   .stock-value b,.coverage b{font-size:17px}
   .coverage small{font-size:11px}
   .mobile-label{display:block;font-size:11px;color:var(--muted)}
@@ -296,6 +307,10 @@ dialog .wide,.auth-card .wide{margin-top:20px}
 .calendar-panel.rolling[data-view=agenda] .agenda-heading{display:block}
 
 @media(max-width:400px){
+  .metrics{grid-template-columns:1fr .85fr 1.35fr}
+  .metric{padding:10px}
+  .metric strong{font-size:clamp(24px,7.4vw,29px)}
+  .metric strong small{margin-left:4px}
   .inventory>.section-heading{flex-wrap:wrap}
   .inventory .search{width:100%}
   .inventory .search input[name=q]{flex:1}
